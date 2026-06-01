@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Interactive Global Investment Dashboard v5 | White Luxury</title>
+  <style>
+    :root{
+      --bg:#fbfaf7;--paper:#ffffff;--paper2:#f8fafc;--ink:#0f172a;--muted:#64748b;--soft:#94a3b8;
+      --line:#e2e8f0;--gold:#c8a96b;--gold2:#fbf4e4;--green:#16a34a;--green2:#ecfdf5;
+      --amber:#d97706;--amber2:#fffbeb;--red:#dc2626;--red2:#fef2f2;--blue:#2563eb;--blue2:#eff6ff;
+      --purple:#7c3aed;--purple2:#f5f3ff;--navy:#0f172a;
+      --shadow:0 18px 55px rgba(15,23,42,.08);--shadow2:0 9px 28px rgba(15,23,42,.06);--r:24px;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:
+      radial-gradient(circle at 12% 0%,rgba(200,169,107,.22),transparent 34%),
+      radial-gradient(circle at 88% 8%,rgba(37,99,235,.08),transparent 30%),
+      linear-gradient(180deg,#fff 0%,var(--bg) 55%,#f8fafc 100%);color:var(--ink)}
+    .wrap{max-width:1240px;margin:auto;padding:26px 18px 76px}
+    .hero{display:grid;grid-template-columns:1.35fr .85fr;gap:18px}
+    .panel,.card{background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+    .panel{padding:28px}
+    .eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#9a7630;font-weight:1000}
+    .title{font-size:clamp(36px,5vw,62px);line-height:.98;margin:10px 0 12px;font-weight:1000;letter-spacing:-.045em}
+    .subtitle{color:var(--muted);font-size:17px;line-height:1.55}
+    .summary{margin-top:16px;padding:17px 19px;border-radius:18px;background:linear-gradient(135deg,#fffaf0,#fff);border:1px solid #ead7aa;font-size:17px;line-height:1.55;color:#334155}
+    .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    .pill{display:inline-flex;gap:8px;align-items:center;padding:9px 12px;border-radius:999px;background:#fff;color:var(--muted);border:1px solid var(--line);font-size:13px;font-weight:900}
+    .btn{border:0;border-radius:14px;padding:11px 14px;background:var(--navy);color:#fff;font-weight:1000;cursor:pointer;box-shadow:var(--shadow2)}
+    .btn.secondary{background:#fff;color:var(--ink);border:1px solid var(--line)}
+    .btn.gold{background:linear-gradient(135deg,#9a7630,var(--gold));color:#fff}
+    .metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:18px}
+    .metric{padding:16px;border-radius:18px;background:#fff;border:1px solid var(--line)}
+    .metric .k{font-size:12px;color:var(--muted);font-weight:900;text-transform:uppercase;letter-spacing:.05em}
+    .metric .v{font-size:24px;font-weight:1000;margin-top:6px;letter-spacing:-.03em}
+    .metric small{color:var(--muted)}
+    .nav{position:sticky;top:0;z-index:10;margin:18px -18px 0;padding:12px 18px;white-space:nowrap;overflow:auto;background:rgba(255,255,255,.84);backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}
+    .nav button{border:1px solid var(--line);margin-right:8px;padding:10px 13px;border-radius:999px;background:#fff;color:#475569;font-weight:900;cursor:pointer}
+    .nav button.active,.nav button:hover{background:var(--navy);color:#fff;border-color:var(--navy)}
+    .view{display:none;animation:fade .25s ease}.view.active{display:block}
+    @keyframes fade{from{opacity:.35;transform:translateY(6px)}to{opacity:1;transform:none}}
+    .section{margin-top:26px}.section h2{margin:0 0 8px;font-size:30px;letter-spacing:-.03em}.section-note{color:var(--muted);margin:0 0 15px;line-height:1.5}
+    .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+    .card{padding:20px}.card h3{margin:0 0 10px;font-size:21px;letter-spacing:-.02em}
+    .tag{display:inline-block;margin:2px 4px 10px 0;padding:7px 10px;border-radius:999px;font-size:12px;font-weight:1000;border:1px solid transparent}
+    .green{background:var(--green2);color:var(--green);border-color:#bbf7d0}.amber{background:var(--amber2);color:var(--amber);border-color:#fde68a}.red{background:var(--red2);color:var(--red);border-color:#fecaca}.blue{background:var(--blue2);color:var(--blue);border-color:#bfdbfe}.purple{background:var(--purple2);color:var(--purple);border-color:#ddd6fe}.goldtag{background:var(--gold2);color:#8a6a22;border-color:#ead7aa}
+    .light{min-height:138px}.light b{display:block;font-size:17px;margin-top:8px}.light span{display:block;color:var(--muted);font-size:13px;line-height:1.4;margin-top:6px}.dot{width:12px;height:12px;border-radius:50%;display:inline-block;margin-right:8px}.dot.g{background:var(--green)}.dot.y{background:#eab308}.dot.o{background:var(--amber)}.dot.r{background:var(--red)}
+    .flow{display:grid;gap:10px}.flow div,.item{padding:12px 13px;border-radius:15px;background:#fff;border:1px solid var(--line);line-height:1.48;color:#334155}.flow b{color:var(--ink)}
+    .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.tabs button{border:1px solid var(--line);background:#fff;color:#475569;padding:10px 13px;border-radius:12px;font-weight:900;cursor:pointer}.tabs button.active{background:var(--navy);color:#fff}
+    .table{width:100%;border-collapse:separate;border-spacing:0 10px}.table th{text-align:left;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.05em;padding:0 12px}.table td{background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:13px;vertical-align:top;color:#334155}.table td:first-child{border-left:1px solid var(--line);border-radius:14px 0 0 14px;font-weight:900;color:var(--ink)}.table td:last-child{border-right:1px solid var(--line);border-radius:0 14px 14px 0}
+    .riskbar{height:10px;background:#eef2f7;border-radius:999px;overflow:hidden;margin-top:9px}.riskbar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--gold),var(--green))}.riskbar.risk i{background:linear-gradient(90deg,var(--amber),var(--red))}
+    .input-group{display:grid;gap:7px;margin-bottom:12px}.input-group label{font-size:13px;color:var(--muted);font-weight:900}.input-group input,.input-group select{width:100%;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:14px;padding:12px 13px;font-size:16px;font-weight:800;outline:none}.input-group input:focus,.input-group select:focus{border-color:var(--gold);box-shadow:0 0 0 4px rgba(200,169,107,.16)}
+    .big-number{font-size:clamp(30px,5vw,54px);font-weight:1000;line-height:1;margin:6px 0 8px;color:var(--navy);letter-spacing:-.045em}.calc-note{font-size:12px;color:var(--muted);line-height:1.45}.bar-chart{display:grid;gap:8px;margin-top:14px}.bar-row{display:grid;grid-template-columns:54px 1fr 120px;gap:10px;align-items:center;font-size:13px;color:var(--muted)}.bar-track{height:14px;border-radius:999px;background:#eef2f7;overflow:hidden}.bar-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--navy),var(--gold))}
+    .scenario{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+    .stock-row{display:grid;grid-template-columns:1.1fr .6fr .6fr .6fr auto;gap:8px;align-items:end;margin-bottom:10px;padding:12px;border:1px solid var(--line);border-radius:16px;background:#fff}
+    .mini{font-size:13px;color:var(--muted)}.footer{text-align:center;color:var(--muted);font-size:13px;margin-top:34px}.print{position:fixed;right:16px;bottom:16px;z-index:20}
+    .source-card{padding:16px;border:1px solid var(--line);border-radius:18px;background:#fff}.source-card a{color:var(--blue);font-weight:900;text-decoration:none}.source-card a:hover{text-decoration:underline}
+    @media(max-width:960px){.hero,.grid2{grid-template-columns:1fr}.grid4{grid-template-columns:repeat(2,1fr)}.grid3{grid-template-columns:1fr}.scenario{grid-template-columns:1fr}.stock-row{grid-template-columns:1fr 1fr}.stock-row button{grid-column:1/-1}.bar-row{grid-template-columns:44px 1fr 92px}}
+    @media(max-width:560px){.grid4,.metrics{grid-template-columns:1fr}.panel,.card{padding:17px}.wrap{padding:18px 12px 50px}.nav{margin-left:-12px;margin-right:-12px}.table{font-size:13px}}
+    @media print{body{background:#fff;color:#111}.nav,.print,.btn{display:none}.view{display:block}.panel,.card{box-shadow:none;border:1px solid #ddd;background:#fff;color:#111}.subtitle,.mini,.section-note{color:#444}.summary,.flow div,.item,.metric,.table td{background:#fff;color:#111}.section{break-inside:avoid}}
+  </style>
+</head>
+<body>
+  <button class="btn print" onclick="window.print()">🖨️ Print / PDF</button>
+  <div class="wrap">
+    <div class="hero">
+      <div class="panel">
+        <div class="eyebrow">Global Investment Intelligence</div>
+        <h1 class="title">🌍 Interactive Dashboard</h1>
+        <p class="subtitle">ไทย 🇹🇭 | สหรัฐ 🇺🇸 | จีน 🇨🇳 | โลก 🌎 — Pattern แบบ Interactive Dashboard v2 แต่ปรับเป็น White Luxury พร้อม Calculator และ Thai Dividend Portfolio Designer</p>
+        <div class="summary"><b>ภาพใหญ่:</b> โลกยังมีแรงขับจาก AI แต่ดอกเบี้ยสูง น้ำมันแพง และกำลังซื้อที่อ่อนลง ทำให้ต้องลงทุนแบบ “เลือกธีม + คุมความเสี่ยง + วางแผนกระแสเงินสด”</div>
+        <div class="row" style="margin-top:14px"><span class="pill">📅 1 มิ.ย. 2026</span><span class="pill">🎯 Executive Brief</span><span class="pill">📚 References Tab</span></div>
+      </div>
+      <div class="panel">
+        <div class="row"><span class="pill">Market Mood</span><span class="pill">White Luxury</span></div>
+        <div class="metrics">
+          <div class="metric"><div class="k">Best Theme</div><div class="v">AI + Data</div></div>
+          <div class="metric"><div class="k">Main Risk</div><div class="v">Oil + Fed</div></div>
+          <div class="metric"><div class="k">Portfolio Style</div><div class="v">Quality</div></div>
+          <div class="metric"><div class="k">Cash Buffer</div><div class="v">10–20%</div></div>
+        </div>
+        <div class="summary"><b>Thai Dividend Tool:</b> เลือกหุ้นไทย ใส่น้ำหนัก ระบบดึง dividend yield ตั้งต้นจากฐานข้อมูลในไฟล์ และคำนวณผลตอบแทนทบต้น</div>
+      </div>
+    </div>
+
+    <div class="nav">
+      <button class="active" onclick="showView('status',this)">🚦 Status</button>
+      <button onclick="showView('news',this)">📰 News Cards</button>
+      <button onclick="showView('regions',this)">🌐 Regions</button>
+      <button onclick="showView('consumer',this)">👥 Consumer</button>
+      <button onclick="showView('industry',this)">🏭 Industry</button>
+      <button onclick="showView('risks',this)">⚠️ Risks</button>
+      <button onclick="showView('calculator',this)">🧮 Calculator</button>
+      <button onclick="showView('thaiDividend',this)">🇹🇭 Thai Dividend</button>
+      <button onclick="showView('thaiTax',this)">🧾 Thai Tax</button>
+      <button onclick="showView('references',this)">📚 References</button>
+    </div>
+
+    <main>
+      <section class="view active" id="status">
+        <div class="section">
+          <h2>🚦 Market Traffic Light</h2>
+          <p class="section-note">สีเขียว = โอกาส, เหลือง = เลือกเป็นรายตัว, ส้ม/แดง = ต้องมีแผนรับมือ</p>
+          <div class="grid4">
+            <div class="card light"><span class="dot g"></span>🟢<b>AI / Semiconductor</b><span>ลงทุน AI ต่อเนื่อง ทำให้ chip, memory, cloud และ data center ยังเป็นธีมหลัก</span></div>
+            <div class="card light"><span class="dot g"></span>🟢<b>Healthcare / Food</b><span>Defensive เพราะเป็นค่าใช้จ่ายจำเป็น ทนเศรษฐกิจชะลอได้ดีกว่า</span></div>
+            <div class="card light"><span class="dot y"></span>🟡<b>China Manufacturing</b><span>โรงงานยังมีแรง แต่บริโภคและอสังหาฯ ยังไม่ฟื้นเต็มที่</span></div>
+            <div class="card light"><span class="dot o"></span>🟠<b>Thailand Consumer</b><span>หนี้ครัวเรือนและค่าครองชีพกดกำลังซื้อ โดยเฉพาะ discretionary</span></div>
+            <div class="card light"><span class="dot r"></span>🔴<b>Oil & Inflation</b><span>น้ำมันแพงดันต้นทุน และทำให้เงินเฟ้อลงช้ากว่าที่ตลาดหวัง</span></div>
+            <div class="card light"><span class="dot r"></span>🔴<b>High Interest Rate</b><span>ดอกเบี้ยสูงกดหุ้น valuation แพง อสังหาฯ และสินเชื่อผู้บริโภค</span></div>
+            <div class="card light"><span class="dot o"></span>🟠<b>Trade War</b><span>ภาษีและ non-tariff barriers ทำให้ supply chain ต้องโปร่งใสขึ้น</span></div>
+            <div class="card light"><span class="dot g"></span>🟢<b>Dividend Quality</b><span>ตลาดผันผวนทำให้หุ้นปันผลคุณภาพและ cash flow ได้รับความสนใจ</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="news">
+        <div class="section"><h2>📰 6 ข่าวหลักแบบ 5 คำถาม</h2><div class="grid2" id="newsCards"></div></div>
+      </section>
+
+      <section class="view" id="regions">
+        <div class="section">
+          <h2>🌐 Regional Dashboard</h2>
+          <div class="tabs">
+            <button class="active" onclick="showRegion('world',this)">🌎 โลก</button>
+            <button onclick="showRegion('us',this)">🇺🇸 สหรัฐ</button>
+            <button onclick="showRegion('china',this)">🇨🇳 จีน</button>
+            <button onclick="showRegion('thai',this)">🇹🇭 ไทย</button>
+          </div>
+          <div id="regionBox"></div>
+        </div>
+      </section>
+
+      <section class="view" id="consumer">
+        <div class="section">
+          <h2>👥 Consumer Trend: ลูกค้าปี 2026</h2>
+          <div class="grid2">
+            <div class="card"><h3>✅ คนซื้อเพิ่ม</h3><div class="flow"><div>ของจำเป็น: อาหาร สุขภาพ ของใช้ประจำวัน</div><div>ของคุ้มค่า: โปรโมชัน bundle, private label, pack เล็ก</div><div>สินค้าประหยัดพลังงาน: ช่วยลดค่าไฟ/ค่าน้ำมัน</div><div>บริการที่ช่วยลดเวลา: automation, delivery ที่คุ้มจริง</div></div></div>
+            <div class="card"><h3>❌ คนซื้อลดลง</h3><div class="flow"><div>Luxury mass และของฟุ่มเฟือยที่ value ไม่ชัด</div><div>ร้านอาหาร/บริการที่ขึ้นราคาแต่ประสบการณ์ไม่ดีขึ้น</div><div>สินค้า impulse purchase และ subscription ที่ไม่จำเป็น</div><div>อสังหาฯ/รถยนต์กลุ่มที่ต้องใช้สินเชื่อสูง</div></div></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="industry">
+        <div class="section">
+          <h2>🏭 Industry Winners & Losers</h2>
+          <div class="tabs"><button class="active" onclick="filterIndustry('all',this)">All</button><button onclick="filterIndustry('win',this)">Winners</button><button onclick="filterIndustry('risk',this)">At Risk</button></div>
+          <div class="grid3" id="industryGrid"></div>
+        </div>
+      </section>
+
+      <section class="view" id="risks">
+        <div class="section"><h2>⚠️ Risk Dashboard</h2><div class="grid2" id="riskGrid"></div></div>
+      </section>
+
+      <section class="view" id="calculator">
+        <div class="section">
+          <h2>🧮 Global Investment Calculator</h2>
+          <p class="section-note">ใส่เงินลงทุน เลือกสินทรัพย์ และจำนวนปี ระบบจะคำนวณมูลค่าเงินลงทุนปลายทางอัตโนมัติแบบทบต้น</p>
+          <div class="grid2">
+            <div class="card">
+              <span class="tag blue">Input Sheet</span><h3>กรอกข้อมูลการลงทุน</h3>
+              <div class="input-group"><label for="initialAmount">เงินลงทุนเริ่มต้น</label><input id="initialAmount" type="number" min="0" step="1000" value="100000" oninput="calculateInvestment()" /></div>
+              <div class="input-group"><label for="monthlyAmount">ลงทุนเพิ่มต่อเดือน</label><input id="monthlyAmount" type="number" min="0" step="500" value="5000" oninput="calculateInvestment()" /></div>
+              <div class="input-group"><label for="assetClass">เลือกสินทรัพย์</label><select id="assetClass" onchange="assetChanged()"><option value="0.025">เงินฝาก / Money Market — 2.5% ต่อปี</option><option value="0.04">ตราสารหนี้คุณภาพดี — 4.0% ต่อปี</option><option value="0.06">กองทุนผสม / Balanced — 6.0% ต่อปี</option><option value="0.08" selected>หุ้นโลก / Global Equity — 8.0% ต่อปี</option><option value="0.10">หุ้นเทค / AI Theme — 10.0% ต่อปี</option><option value="custom">กำหนดผลตอบแทนเอง</option></select></div>
+              <div class="input-group" id="customReturnBox" style="display:none"><label for="customReturn">ผลตอบแทนคาดหวังต่อปี (%)</label><input id="customReturn" type="number" step="0.1" value="8" oninput="calculateInvestment()" /></div>
+              <div class="input-group"><label for="yearsInput">จำนวนปีลงทุน</label><input id="yearsInput" type="range" min="1" max="40" value="10" oninput="calculateInvestment()" /><div class="row"><span class="pill"><span id="yearsLabel">10</span> ปี</span><span class="pill">ทบต้นรายเดือน</span></div></div>
+              <div class="calc-note">หมายเหตุ: เป็นเครื่องมือจำลองผลตอบแทน ไม่รวมภาษี ค่าธรรมเนียม เงินเฟ้อ และความผันผวนจริงของตลาด</div>
+            </div>
+            <div class="card">
+              <span class="tag green">Result</span><h3>เงินลงทุนปลายทาง</h3><div class="big-number" id="futureValue">฿0</div>
+              <div class="scenario"><div class="metric"><div class="k">เงินต้นรวม</div><div class="v" id="totalPrincipal">฿0</div></div><div class="metric"><div class="k">กำไรคาดการณ์</div><div class="v" id="totalGain">฿0</div></div><div class="metric"><div class="k">ผลตอบแทน/ปี</div><div class="v" id="annualReturnLabel">8.0%</div></div></div>
+              <div class="summary" id="calcSummary">สรุปผลการลงทุนจะแสดงที่นี่</div>
+              <h3 style="margin-top:18px">กราฟมูลค่าพอร์ต</h3><div class="bar-chart" id="growthChart"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="thaiDividend">
+        <div class="section">
+          <h2>🇹🇭 Thai Dividend Portfolio Designer</h2>
+          <p class="section-note">เลือกหุ้นปันผลไทยใน SET/SETHD ใส่น้ำหนักพอร์ต ระบบจะดึง Dividend Yield ตั้งต้นจากฐานข้อมูลในไฟล์ สามารถแก้ yield เองได้เพื่อใช้ข้อมูลล่าสุดจาก SET Factsheet</p>
+          <div class="grid2">
+            <div class="card">
+              <span class="tag goldtag">Portfolio Input</span><h3>ออกแบบพอร์ตหุ้นปันผลไทย</h3>
+              <div class="grid2">
+                <div class="input-group"><label>เงินลงทุนเริ่มต้น</label><input id="thInitial" type="number" value="1000000" step="10000" oninput="calcThaiDividend()"></div>
+                <div class="input-group"><label>ลงทุนเพิ่มต่อเดือน</label><input id="thMonthly" type="number" value="10000" step="1000" oninput="calcThaiDividend()"></div>
+                <div class="input-group"><label>ระยะเวลา</label><input id="thYears" type="range" min="1" max="40" value="10" oninput="calcThaiDividend()"><span class="pill"><span id="thYearsLabel">10</span> ปี</span></div>
+                <div class="input-group"><label>Capital Growth ต่อปี (%)</label><input id="thGrowth" type="number" value="2" step="0.1" oninput="calcThaiDividend()"></div>
+              </div>
+              <div class="row" style="margin-bottom:12px"><button class="btn gold" onclick="addStockRow()">+ เพิ่มหุ้น</button><button class="btn secondary" onclick="equalWeight()">Equal Weight</button><button class="btn secondary" onclick="loadPresetPortfolio()">Load Dividend Preset</button></div>
+              <div id="stockRows"></div>
+              <div class="calc-note">Dividend Yield เป็นค่าเริ่มต้นในไฟล์เพื่อจำลองพอร์ต ไม่ใช่ข้อมูลสดแบบ real-time ผู้ใช้สามารถกดเปิด SET Factsheet ในแท็บ References แล้วแก้ yield ได้เอง</div>
+            </div>
+            <div class="card">
+              <span class="tag green">Portfolio Result</span><h3>ผลลัพธ์พอร์ตหุ้นปันผล</h3>
+              <div class="big-number" id="thFutureValue">฿0</div>
+              <div class="scenario">
+                <div class="metric"><div class="k">Weighted Yield</div><div class="v" id="thYield">0%</div></div>
+                <div class="metric"><div class="k">Total Return</div><div class="v" id="thTotalReturn">0%</div></div>
+                <div class="metric"><div class="k">Dividend / Year 1</div><div class="v" id="thDividendYear1">฿0</div></div>
+              </div>
+              <div class="summary" id="thSummary"></div>
+              <h3 style="margin-top:18px">มูลค่าพอร์ตตามเวลา</h3><div class="bar-chart" id="thGrowthChart"></div>
+            </div>
+          </div>
+          <div class="card" style="margin-top:16px">
+            <h3>📊 Stock Weight & Yield Table</h3>
+            <table class="table" id="thStockTable"></table>
+          </div>
+        </div>
+      </section>
+
+
+      <section class="view" id="thaiTax">
+        <div class="section">
+          <h2>🧾 Thai Personal Tax Deduction Planner</h2>
+          <p class="section-note">คำนวณภาษีเงินได้บุคคลธรรมดาไทยแบบขั้นบันได พร้อมวางแผนลดหย่อนสำหรับผู้มีรายได้ประจำ/ฟรีแลนซ์ โดยปรับตัวเลขได้เอง</p>
+
+          <div class="grid2">
+            <div class="card">
+              <span class="tag goldtag">Income Input</span>
+              <h3>1) รายได้และค่าใช้จ่าย</h3>
+              <div class="grid2">
+                <div class="input-group">
+                  <label>รายได้ทั้งปี</label>
+                  <input id="taxIncome" type="number" value="1200000" step="10000" oninput="calcThaiTax()">
+                </div>
+                <div class="input-group">
+                  <label>ประเภทเงินได้</label>
+                  <select id="taxIncomeType" onchange="taxIncomeTypeChanged()">
+                    <option value="salary" selected>เงินเดือน ม.40(1) — ค่าใช้จ่าย 50% ไม่เกิน 100,000</option>
+                    <option value="freelance">ฟรีแลนซ์/รับจ้างทั่วไป — ใส่ค่าใช้จ่ายเอง</option>
+                    <option value="custom">กำหนดค่าใช้จ่ายเอง</option>
+                  </select>
+                </div>
+                <div class="input-group">
+                  <label>ค่าใช้จ่ายหักได้</label>
+                  <input id="taxExpense" type="number" value="100000" step="1000" oninput="calcThaiTax()">
+                </div>
+                <div class="input-group">
+                  <label>ภาษีหัก ณ ที่จ่ายแล้ว</label>
+                  <input id="taxWithheld" type="number" value="0" step="1000" oninput="calcThaiTax()">
+                </div>
+              </div>
+
+              <h3 style="margin-top:16px">2) ค่าลดหย่อนพื้นฐาน</h3>
+              <div class="grid2">
+                <div class="input-group"><label>ส่วนตัว</label><input id="dedPersonal" type="number" value="60000" step="1000" oninput="calcThaiTax()"></div>
+                <div class="input-group"><label>คู่สมรสไม่มีเงินได้</label><input id="dedSpouse" type="number" value="0" step="1000" oninput="calcThaiTax()"></div>
+                <div class="input-group"><label>บุตร</label><input id="dedChild" type="number" value="0" step="1000" oninput="calcThaiTax()"></div>
+                <div class="input-group"><label>บิดามารดา</label><input id="dedParents" type="number" value="0" step="1000" oninput="calcThaiTax()"></div>
+              </div>
+
+              <h3 style="margin-top:16px">3) ประกัน / กองทุน / การลงทุนลดหย่อน</h3>
+              <div class="grid2">
+                <div class="input-group"><label>ประกันสังคม</label><input id="dedSocial" type="number" value="9000" step="500" oninput="calcThaiTax()"></div>
+                <div class="input-group"><label>ประกันชีวิต</label><input id="dedLife" type="number" value="0" step="1000" oninput="calcThaiTax()"></div>
+                <div class="input-group"><label>ประกันสุขภาพ</label><input id="dedHealth" type="number" value="0" step="1000" oninput="calcThaiTax()"></div>
+                <div class="input-group"><label>RMF / Retirement Fund</label><input id="dedRMF" type="number" value="0" step="1000" oninput="calcThaiTax()"></div>
+                <div class="input-group"><label>SSF / Thai ESG</label><input id="dedSSF" type="number" value="0" step="1000" oninput="calcThaiTax()"></div>
+                <div class="input-group"><label>กองทุนสำรองเลี้ยงชีพ / กบข.</label><input id="dedPVD" type="number" value="0" step="1000" oninput="calcThaiTax()"></div>
+              </div>
+
+              <h3 style="margin-top:16px">4) ลดหย่อนอื่น ๆ</h3>
+              <div class="grid2">
+                <div class="input-group"><label>ดอกเบี้ยบ้าน</label><input id="dedHomeLoan" type="number" value="0" step="1000" oninput="calcThaiTax()"></div>
+                <div class="input-group"><label>บริจาคทั่วไป</label><input id="dedDonation" type="number" value="0" step="1000" oninput="calcThaiTax()"></div>
+                <div class="input-group"><label>บริจาคการศึกษา/กีฬา/รพ.รัฐ</label><input id="dedDonationDouble" type="number" value="0" step="1000" oninput="calcThaiTax()"></div>
+                <div class="input-group"><label>อื่น ๆ</label><input id="dedOther" type="number" value="0" step="1000" oninput="calcThaiTax()"></div>
+              </div>
+              <div class="row">
+                <button class="btn gold" onclick="optimizeTax()">แนะนำยอดลงทุนลดหย่อน</button>
+                <button class="btn secondary" onclick="resetTax()">Reset</button>
+              </div>
+              <p class="calc-note">หมายเหตุ: ช่องต่าง ๆ เปิดให้แก้เองเพื่อรองรับเพดาน/เงื่อนไขล่าสุด เช่น RMF, SSF, Thai ESG, ประกัน และรายการพิเศษรายปี</p>
+            </div>
+
+            <div class="card">
+              <span class="tag green">Tax Result</span>
+              <h3>ผลคำนวณภาษี</h3>
+              <div class="big-number" id="taxPayable">฿0</div>
+              <div class="scenario">
+                <div class="metric"><div class="k">รายได้สุทธิ</div><div class="v" id="taxNetIncome">฿0</div></div>
+                <div class="metric"><div class="k">ลดหย่อนรวม</div><div class="v" id="taxTotalDed">฿0</div></div>
+                <div class="metric"><div class="k">Effective Tax</div><div class="v" id="taxEffectiveRate">0%</div></div>
+              </div>
+              <div class="summary" id="taxSummary"></div>
+
+              <h3 style="margin-top:18px">ภาษีตามขั้นบันได</h3>
+              <table class="table" id="taxBracketTable"></table>
+
+              <h3 style="margin-top:18px">Tax Saving Scenario</h3>
+              <table class="table" id="taxSavingTable"></table>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top:16px">
+            <h3>📌 Tax Planning Checklist</h3>
+            <div class="grid3">
+              <div class="flow"><div><b>1. เช็กฐานภาษี</b><br>ดูว่าเงินได้สุทธิอยู่ขั้น 15%, 20%, 25% หรือสูงกว่า เพราะทุก 10,000 บาทที่ลดหย่อนจะประหยัดภาษีตาม marginal rate</div></div>
+              <div class="flow"><div><b>2. ใช้สิทธิพื้นฐานก่อน</b><br>ส่วนตัว คู่สมรส บุตร บิดามารดา ประกันสังคม และดอกเบี้ยบ้าน</div></div>
+              <div class="flow"><div><b>3. ค่อยเลือกกองทุน</b><br>RMF/SSF/Thai ESG ต้องดูเงื่อนไขถือครอง ความเสี่ยง และเป้าหมายลงทุน ไม่ใช่ซื้อเพื่อลดภาษีอย่างเดียว</div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="references">
+        <div class="section">
+          <h2>📚 References & Sources</h2>
+          <p class="section-note">แยกแหล่งอ้างอิงออกจาก Insight เพื่อให้หน้าแรกอ่านง่าย แต่ยังตรวจสอบที่มาได้</p>
+          <div class="grid2">
+            <div class="source-card"><span class="tag blue">Global Markets</span><h3>Reuters</h3><p class="mini">Global markets, AI rally, oil price, macro risk</p><a href="https://www.reuters.com/" target="_blank">Open Reuters ↗</a></div>
+            <div class="source-card"><span class="tag red">US Economy</span><h3>BEA / Federal Reserve</h3><p class="mini">PCE inflation, Fed policy, rates outlook</p><a href="https://www.bea.gov/" target="_blank">Open BEA ↗</a></div>
+            <div class="source-card"><span class="tag amber">China Economy</span><h3>Caixin / Reuters</h3><p class="mini">Manufacturing PMI, export orders, recovery signal</p><a href="https://www.caixinglobal.com/" target="_blank">Open Caixin ↗</a></div>
+            <div class="source-card"><span class="tag goldtag">Thailand Economy</span><h3>BOT / NESDC</h3><p class="mini">GDP, household debt, consumer conditions</p><a href="https://www.bot.or.th/" target="_blank">Open BOT ↗</a></div>
+            <div class="source-card"><span class="tag green">Thai Dividend</span><h3>SET / SETTRADE</h3><p class="mini">SET Factsheet, Dividend Yield, Top Dividend Yield ranking</p><a href="https://www.set.or.th/th/market/product/stock/search" target="_blank">Open SET ↗</a></div>
+            <div class="source-card"><span class="tag purple">Trade Policy</span><h3>WTO / UNCTAD</h3><p class="mini">Tariff, trade measures, supply chain fragmentation</p><a href="https://www.wto.org/" target="_blank">Open WTO ↗</a></div>
+            <div class="source-card"><span class="tag goldtag">Thai Tax</span><h3>Revenue Department</h3><p class="mini">Personal income tax rates, allowances and deductions</p><a href="https://www.rd.go.th/" target="_blank">Open Revenue Department ↗</a></div>
+          </div>
+          <div class="card" style="margin-top:16px">
+            <h3>🔍 Dashboard Notes</h3>
+            <div class="flow"><div><b>Thai Dividend Tool:</b> ใช้ yield ตั้งต้นจากฐานข้อมูลในไฟล์และปรับเองได้ ไม่ใช่ live API</div><div><b>SET Data:</b> ควรตรวจสอบล่าสุดจาก SET Factsheet/SETTRADE ก่อนลงทุนจริง</div><div><b>Disclaimer:</b> ใช้เพื่อการศึกษาและวางแผน ไม่ใช่คำแนะนำการลงทุนเฉพาะบุคคล</div></div>
+          </div>
+        </div>
+      </section>
+    </main>
+    <div class="footer">Interactive dashboard generated for executive reading. ใช้เพื่อสรุปเชิงกลยุทธ์ ไม่ใช่คำแนะนำการลงทุนเฉพาะบุคคล</div>
+  </div>
+
+<script>
+const news = [
+ {t:'🌎 AI Boom vs Oil Shock',tag:'World',c:'blue',what:'AI และ semiconductor ยังดึงเม็ดเงินลงทุนทั่วโลก ขณะราคาน้ำมันและภูมิรัฐศาสตร์เพิ่มความเสี่ยงเงินเฟ้อ',impact:'ตลาดหุ้นเทคโนโลยี, data center, ธุรกิจขนส่ง, สายการบิน, ประเทศนำเข้าน้ำมัน',win:'AI infrastructure, chip, cloud, energy, energy efficiency',lose:'Airline, logistics margin ต่ำ, consumer discretionary',doit:'ถือ AI quality ต่อได้ แต่มี energy hedge และลด leverage'},
+ {t:'🇺🇸 เงินเฟ้อสหรัฐยังเหนียว',tag:'US',c:'red',what:'เงินเฟ้อยังสูงกว่าเป้าหมาย Fed ทำให้การลดดอกเบี้ยอาจช้ากว่าที่ตลาดคาด',impact:'หุ้น growth, bond yield, real estate, emerging markets',win:'Healthcare, staples, บริษัท cash flow แข็งแรง, discount retail',lose:'Property, autos, consumer finance, หุ้น valuation สูง',doit:'เน้นกำไรจริง งบดุลแข็งแรง และ pricing power'},
+ {t:'🇨🇳 จีนฟื้นไม่ทั่วถึง',tag:'China',c:'amber',what:'ภาคผลิตยังเดินต่อ แต่ผู้บริโภคและอสังหาริมทรัพย์ยังเปราะบาง',impact:'Supply chain เอเชีย, commodity, luxury, exporters',win:'EV, battery, automation, industrial upgrade',lose:'Property developer, luxury, construction materials',doit:'ลงทุนจีนแบบ selective เฉพาะเทคโนโลยี/ส่งออก/อุตสาหกรรมใหม่'},
+ {t:'🇹🇭 ไทยโตต่ำ กำลังซื้ออ่อน',tag:'Thailand',c:'goldtag',what:'หนี้ครัวเรือนสูง ค่าครองชีพสูง และท่องเที่ยวไม่แรงพอ ทำให้เศรษฐกิจไทยฟื้นช้า',impact:'Retail, SME, property mass, consumer finance, tourism',win:'Food, healthcare, utility, export niche, discount retail',lose:'Premium retail, property mass, สินเชื่อผู้บริโภค',doit:'เน้น defensive dividend และธุรกิจจำเป็น'},
+ {t:'🏛️ นโยบายการค้าเข้มขึ้น',tag:'Policy',c:'purple',what:'โลกเปลี่ยนจาก free trade ไปสู่ managed trade มี tariff และกฎแหล่งกำเนิดสินค้ามากขึ้น',impact:'Importer, exporter, manufacturing, EV, solar, battery',win:'บริษัทที่มี compliance ดี และ supplier กระจายหลายประเทศ',lose:'ธุรกิจพึ่งจีน/ตลาดเดียว/เอกสาร origin ไม่พร้อม',doit:'ทำ supplier map + origin documentation + ESG traceability'},
+ {t:'👥 ผู้บริโภคเน้นคุ้มค่า',tag:'Consumer',c:'green',what:'รายได้จริงถูกกด ผู้บริโภคจึงซื้อของจำเป็น โปรโมชัน และสินค้าที่คุ้มกว่าเดิม',impact:'Retail, FMCG, restaurant, e-commerce, subscription',win:'Value retail, private label, loyalty, repair/reuse',lose:'Luxury mass, impulse product, premium ที่ value ไม่ชัด',doit:'ทำสินค้า 3 tier และ bundle ราคาคุ้ม'}
+];
+const regions={
+ world:{title:'🌎 โลก: AI โต แต่ความเสี่ยงเงินเฟ้อกลับมา',tags:['AI','Oil','Inflation','Geopolitics'],view:'ตลาดยังมีแรงจาก AI และ data center แต่ราคาน้ำมัน/ดอกเบี้ยสูงทำให้ risk premium เพิ่ม',actions:['ถือ AI quality ไม่ไล่หุ้น story','มี energy/commodity hedge','ลด leverage และตั้ง cash buffer','จับตา Brent, US CPI/PCE, Fed tone']},
+ us:{title:'🇺🇸 สหรัฐ: ดอกเบี้ยสูงนานคือโจทย์หลัก',tags:['Fed','Inflation','Yield','Quality'],view:'หุ้นสหรัฐยังนำโดย quality tech แต่ valuation อ่อนไหวต่อ bond yield สูง',actions:['เลือกบริษัท free cash flow สูง','ระวัง property/consumer credit','ทยอยซื้อเมื่อ yield/valuation สมเหตุสมผล','ดู earnings มากกว่า narrative']},
+ china:{title:'🇨🇳 จีน: เลือกธีม ไม่ซื้อทั้งตลาด',tags:['PMI','EV','Automation','Property Risk'],view:'ภาคผลิตและอุตสาหกรรมใหม่ยังมีจุดแข็ง แต่บริโภคและอสังหาฯ ยังเป็นตัวถ่วง',actions:['เลือก EV/battery/automation','หลีกเลี่ยง developer เปราะบาง','ระวัง overcapacity กด margin','ติดตาม export orders และ stimulus']},
+ thai:{title:'🇹🇭 ไทย: Defensive + Dividend + Export',tags:['GDP','Debt','Dividend','Export'],view:'เศรษฐกิจไทยยังเปราะจากหนี้ครัวเรือน กำลังซื้อ และต้นทุน แต่หุ้นปันผลคุณภาพช่วยลดความผันผวนพอร์ตได้',actions:['เน้น healthcare/food/utility/export','คัดหุ้นปันผลจาก cash flow ไม่ใช่ yield สูงอย่างเดียว','ระวัง consumer finance/property mass','ตรวจ payout ratio และหนี้สิน']}
+};
+const industries=[
+ {name:'AI & Semiconductor',type:'win',score:'🟢🟢🟢',why:'Capex AI และ data center โตต่อ',doit:'สะสมเฉพาะหุ้น quality'},
+ {name:'Data Center / Cloud',type:'win',score:'🟢🟢🟢',why:'ความต้องการ compute, storage, cooling เพิ่ม',doit:'ดูไฟฟ้า/land/network ecosystem'},
+ {name:'Healthcare',type:'win',score:'🟢🟢',why:'เป็นค่าใช้จ่ายจำเป็นและ aging trend',doit:'เลือก recurring revenue'},
+ {name:'Thai Dividend Quality',type:'win',score:'🟢🟢',why:'ตลาดผันผวนทำให้ cash yield มีความสำคัญ',doit:'เลือก payout sustainable'},
+ {name:'Energy Efficiency',type:'win',score:'🟢🟢',why:'น้ำมัน/ไฟแพงทำให้ ROI ชัด',doit:'เสนอ solution คืนทุนเร็ว'},
+ {name:'Airline / Logistics',type:'risk',score:'🔴',why:'ต้นทุนน้ำมันสูง กด margin',doit:'ต้อง hedge fuel และปรับราคา'},
+ {name:'Property Mass',type:'risk',score:'🔴',why:'ดอกเบี้ยและหนี้ครัวเรือนกด demand',doit:'หลีกเลี่ยง inventory สูง'},
+ {name:'Consumer Finance',type:'risk',score:'🔴',why:'NPL และกำลังซื้ออ่อน',doit:'เข้ม credit scoring'},
+ {name:'Premium Retail',type:'risk',score:'🟠',why:'ผู้บริโภคลดของฟุ่มเฟือย',doit:'เพิ่ม value proposition'}
+];
+const risks=[
+ {name:'น้ำมัน > $100',level:92,color:'var(--red)',why:'ดันเงินเฟ้อ ต้นทุนขนส่ง และทำให้ Fed ลดดอกเบี้ยยากขึ้น',plan:'ทำ fuel hedge / ปรับราคา / ลด route หรือ inventory ที่ใช้พลังงานสูง'},
+ {name:'Fed คงดอกเบี้ยสูง',level:88,color:'var(--red)',why:'กด valuation หุ้น growth, property และหนี้ภาคเอกชน',plan:'เพิ่ม quality cash flow, ลด leverage, ถือ cash'},
+ {name:'จีนบริโภคไม่ฟื้น',level:72,color:'var(--amber)',why:'กระทบ commodity, luxury, ASEAN supply chain',plan:'เลือกจีนเฉพาะ industrial tech และลด cyclical exposure'},
+ {name:'หนี้ครัวเรือนไทย',level:86,color:'var(--red)',why:'กด retail, property, consumer finance และ SME',plan:'เน้น value product, credit control, cash conversion cycle'},
+ {name:'Dividend Trap',level:76,color:'var(--amber)',why:'Yield สูงอาจมาจากราคาหุ้นตกหรือปันผลไม่ยั่งยืน',plan:'ดู payout ratio, FCF, debt และแนวโน้มกำไร'},
+ {name:'FX Volatility',level:65,color:'#eab308',why:'กระทบต้นทุนนำเข้า หนี้ FX และ margin',plan:'ใช้ natural hedge, lock rate บางส่วน, ปรับราคาเร็วขึ้น'}
+];
+const stockDb = {
+ ADVANC:{yield:9.72, growth:2.0, sector:'ICT', note:'SET price page showed Dividend Yield 9.72% in searched result'},
+ PTT:{yield:6.35, growth:1.5, sector:'Energy', note:'SET factsheet searched result showed dividend yield figures around 6%+'},
+ KBANK:{yield:6.97, growth:2.0, sector:'Bank', note:'SET factsheet searched result showed dividend yield 6.97 / 6.20 / 4.18 in historical table'},
+ BBL:{yield:5.2, growth:2.0, sector:'Bank', note:'Editable assumption'},
+ SCB:{yield:5.8, growth:2.0, sector:'Bank', note:'Editable assumption'},
+ TISCO:{yield:7.8, growth:1.0, sector:'Finance', note:'Editable assumption'},
+ INTUCH:{yield:6.2, growth:1.5, sector:'ICT Holding', note:'Editable assumption'},
+ RATCH:{yield:5.0, growth:1.0, sector:'Utility', note:'Editable assumption'},
+ EGCO:{yield:5.4, growth:1.0, sector:'Utility', note:'Editable assumption'},
+ LH:{yield:7.2, growth:0.5, sector:'Property', note:'Editable assumption'},
+ AP:{yield:6.0, growth:1.0, sector:'Property', note:'Editable assumption'},
+ TU:{yield:5.3, growth:1.5, sector:'Food', note:'Editable assumption'}
+};
+function money(n){return new Intl.NumberFormat('th-TH',{style:'currency',currency:'THB',maximumFractionDigits:0}).format(Math.round(n||0))}
+function showView(id,btn){document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');window.scrollTo({top:0,behavior:'smooth'})}
+function cardNews(n){return `<div class="card"><span class="tag ${n.c}">${n.tag}</span><h3>${n.t}</h3><div class="flow"><div><b>เกิดอะไรขึ้น →</b> ${n.what}</div><div><b>กระทบใคร →</b> ${n.impact}</div><div><b>ใครได้ประโยชน์ →</b> ${n.win}</div><div><b>ใครเสียประโยชน์ →</b> ${n.lose}</div><div><b>ควรทำอะไร →</b> ${n.doit}</div></div></div>`}
+function renderNews(){document.getElementById('newsCards').innerHTML=news.map(cardNews).join('')}
+function showRegion(k,btn){document.querySelectorAll('#regions .tabs button').forEach(b=>b.classList.remove('active'));btn&&btn.classList.add('active');let r=regions[k];document.getElementById('regionBox').innerHTML=`<div class="card"><h3>${r.title}</h3><div>${r.tags.map(t=>`<span class="tag blue">${t}</span>`).join('')}</div><div class="summary"><b>Investment View:</b> ${r.view}</div><div class="grid2" style="margin-top:14px"><div><h3>ควรโฟกัส</h3><div class="flow">${r.actions.map(a=>`<div>✓ ${a}</div>`).join('')}</div></div><div><h3>สัญญาณที่ต้องจับตา</h3><div class="flow"><div>เงินเฟ้อและดอกเบี้ย</div><div>น้ำมันและภูมิรัฐศาสตร์</div><div>กำไรบริษัทจริงเทียบ valuation</div><div>กระแสเงินทุนและค่าเงิน</div></div></div></div></div>`}
+function renderIndustry(filter='all'){let data=industries.filter(x=>filter==='all'||x.type===filter);document.getElementById('industryGrid').innerHTML=data.map(x=>`<div class="card"><span class="tag ${x.type==='win'?'green':'red'}">${x.type==='win'?'Winner':'At Risk'}</span><h3>${x.name}</h3><div class="metric"><div class="k">Score</div><div class="v">${x.score}</div></div><div class="flow" style="margin-top:10px"><div><b>เหตุผล:</b> ${x.why}</div><div><b>Action:</b> ${x.doit}</div></div></div>`).join('')}
+function filterIndustry(f,btn){document.querySelectorAll('#industry .tabs button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderIndustry(f)}
+function renderRisks(){document.getElementById('riskGrid').innerHTML=risks.map(r=>`<div class="card"><span class="tag red">Risk</span><h3>${r.name}</h3><div class="riskbar risk"><i style="width:${r.level}%;background:${r.color}"></i></div><p class="mini">Risk level: ${r.level}/100</p><div class="flow"><div><b>ทำไมสำคัญ:</b> ${r.why}</div><div><b>แผนรับมือ:</b> ${r.plan}</div></div></div>`).join('')}
+
+function getAnnualReturn(){let v=document.getElementById('assetClass').value;if(v==='custom'){return (parseFloat(document.getElementById('customReturn').value)||0)/100}return parseFloat(v)||0}
+function assetChanged(){document.getElementById('customReturnBox').style.display=document.getElementById('assetClass').value==='custom'?'grid':'none';calculateInvestment()}
+function futureValueCalc(initial,monthly,years,annual){let months=years*12;let r=annual/12;let fv=initial*Math.pow(1+r,months);if(r===0){fv+=monthly*months}else{fv+=monthly*((Math.pow(1+r,months)-1)/r)}return fv}
+function calculateInvestment(){let initial=parseFloat(document.getElementById('initialAmount').value)||0;let monthly=parseFloat(document.getElementById('monthlyAmount').value)||0;let years=parseInt(document.getElementById('yearsInput').value)||1;let annual=getAnnualReturn();let fv=futureValueCalc(initial,monthly,years,annual);let principal=initial+(monthly*years*12);let gain=fv-principal;document.getElementById('yearsLabel').textContent=years;document.getElementById('futureValue').textContent=money(fv);document.getElementById('totalPrincipal').textContent=money(principal);document.getElementById('totalGain').textContent=money(gain);document.getElementById('annualReturnLabel').textContent=(annual*100).toFixed(1)+'%';document.getElementById('calcSummary').innerHTML=`ถ้าลงทุนเริ่มต้น <b>${money(initial)}</b> และเติมเดือนละ <b>${money(monthly)}</b> เป็นเวลา <b>${years} ปี</b> ที่ผลตอบแทนเฉลี่ย <b>${(annual*100).toFixed(1)}%/ปี</b> เงินปลายทางคาดว่าจะเป็น <b>${money(fv)}</b>`;renderGrowthChart(initial,monthly,years,annual)}
+function renderGrowthChart(initial,monthly,years,annual){let chart=document.getElementById('growthChart');let points=[];let step=Math.max(1,Math.ceil(years/6));for(let y=1;y<=years;y+=step){points.push(y)}if(points[points.length-1]!==years)points.push(years);let vals=points.map(y=>({y,fv:futureValueCalc(initial,monthly,y,annual)}));let max=Math.max(...vals.map(x=>x.fv),1);chart.innerHTML=vals.map(x=>`<div class="bar-row"><b>Y${x.y}</b><div class="bar-track"><div class="bar-fill" style="width:${Math.max(3,x.fv/max*100)}%"></div></div><b>${money(x.fv)}</b></div>`).join('')}
+
+function stockSelectHtml(symbol='ADVANC'){return `<select class="stock-symbol" onchange="stockChanged(this)">${Object.keys(stockDb).map(s=>`<option value="${s}" ${s===symbol?'selected':''}>${s} — ${stockDb[s].sector}</option>`).join('')}<option value="CUSTOM">CUSTOM</option></select>`}
+function addStockRow(symbol='ADVANC', weight=25){let db=stockDb[symbol]||{yield:5,growth:1,sector:'Custom',note:'Custom'};let div=document.createElement('div');div.className='stock-row';div.innerHTML=`<div class="input-group"><label>หุ้น</label>${stockSelectHtml(symbol)}</div><div class="input-group"><label>น้ำหนัก %</label><input class="stock-weight" type="number" value="${weight}" step="1" oninput="calcThaiDividend()"></div><div class="input-group"><label>Dividend Yield %</label><input class="stock-yield" type="number" value="${db.yield}" step="0.01" oninput="calcThaiDividend()"></div><div class="input-group"><label>Growth %</label><input class="stock-growth" type="number" value="${db.growth}" step="0.1" oninput="calcThaiDividend()"></div><button class="btn secondary" onclick="this.parentElement.remove();calcThaiDividend()">ลบ</button>`;document.getElementById('stockRows').appendChild(div);calcThaiDividend()}
+function stockChanged(sel){let row=sel.closest('.stock-row');let s=sel.value;if(s==='CUSTOM'){row.querySelector('.stock-yield').value=5;row.querySelector('.stock-growth').value=1}else{row.querySelector('.stock-yield').value=stockDb[s].yield;row.querySelector('.stock-growth').value=stockDb[s].growth}calcThaiDividend()}
+function equalWeight(){let rows=[...document.querySelectorAll('.stock-row')];if(!rows.length)return;let w=100/rows.length;rows.forEach(r=>r.querySelector('.stock-weight').value=w.toFixed(2));calcThaiDividend()}
+function loadPresetPortfolio(){document.getElementById('stockRows').innerHTML='';[['ADVANC',20],['PTT',20],['KBANK',20],['TISCO',15],['INTUCH',15],['RATCH',10]].forEach(x=>addStockRow(x[0],x[1]));calcThaiDividend()}
+function calcThaiDividend(){let initial=parseFloat(document.getElementById('thInitial').value)||0;let monthly=parseFloat(document.getElementById('thMonthly').value)||0;let years=parseInt(document.getElementById('thYears').value)||1;let rows=[...document.querySelectorAll('.stock-row')];document.getElementById('thYearsLabel').textContent=years;if(!rows.length){document.getElementById('thFutureValue').textContent=money(0);return}
+ let totalWeight=rows.reduce((a,r)=>a+(parseFloat(r.querySelector('.stock-weight').value)||0),0)||1;
+ let weightedYield=0, weightedGrowth=0, tableRows='';
+ rows.forEach(r=>{let sym=r.querySelector('.stock-symbol').value;let w=(parseFloat(r.querySelector('.stock-weight').value)||0)/totalWeight;let y=(parseFloat(r.querySelector('.stock-yield').value)||0)/100;let g=(parseFloat(r.querySelector('.stock-growth').value)||0)/100;weightedYield+=w*y;weightedGrowth+=w*g;tableRows+=`<tr><td>${sym}</td><td>${(w*100).toFixed(1)}%</td><td>${(y*100).toFixed(2)}%</td><td>${(g*100).toFixed(2)}%</td><td>${(((y+g))*100).toFixed(2)}%</td></tr>`});
+ let manualGrowth=(parseFloat(document.getElementById('thGrowth').value)||0)/100; if(document.activeElement && document.activeElement.id==='thGrowth'){weightedGrowth=manualGrowth}
+ let totalReturn=weightedYield+weightedGrowth;let fv=futureValueCalc(initial,monthly,years,totalReturn);let principal=initial+monthly*years*12;let gain=fv-principal;let divYear1=(initial+monthly*12/2)*weightedYield;
+ document.getElementById('thFutureValue').textContent=money(fv);document.getElementById('thYield').textContent=(weightedYield*100).toFixed(2)+'%';document.getElementById('thTotalReturn').textContent=(totalReturn*100).toFixed(2)+'%';document.getElementById('thDividendYear1').textContent=money(divYear1);
+ document.getElementById('thSummary').innerHTML=`พอร์ตนี้มี dividend yield เฉลี่ยถ่วงน้ำหนัก <b>${(weightedYield*100).toFixed(2)}%</b> และ total return สมมติ <b>${(totalReturn*100).toFixed(2)}%</b> ต่อปี หากลงทุน ${years} ปี เงินปลายทางคาดว่าเป็น <b>${money(fv)}</b> กำไรคาดการณ์ <b>${money(gain)}</b>`;
+ document.getElementById('thStockTable').innerHTML='<tr><th>หุ้น</th><th>น้ำหนัก Normalized</th><th>Dividend Yield</th><th>Growth</th><th>Total Assumption</th></tr>'+tableRows;
+ renderThaiChart(initial,monthly,years,totalReturn);
+}
+function renderThaiChart(initial,monthly,years,annual){let points=[];let step=Math.max(1,Math.ceil(years/6));for(let y=1;y<=years;y+=step){points.push(y)}if(points[points.length-1]!==years)points.push(years);let vals=points.map(y=>({y,fv:futureValueCalc(initial,monthly,y,annual)}));let max=Math.max(...vals.map(x=>x.fv),1);document.getElementById('thGrowthChart').innerHTML=vals.map(x=>`<div class="bar-row"><b>Y${x.y}</b><div class="bar-track"><div class="bar-fill" style="width:${Math.max(3,x.fv/max*100)}%"></div></div><b>${money(x.fv)}</b></div>`).join('')}
+
+function taxIncomeTypeChanged(){
+  const income = parseFloat(document.getElementById('taxIncome').value)||0;
+  const type = document.getElementById('taxIncomeType').value;
+  if(type==='salary'){
+    document.getElementById('taxExpense').value = Math.min(income*0.5,100000).toFixed(0);
+  }
+  calcThaiTax();
+}
+function getVal(id){return parseFloat(document.getElementById(id).value)||0}
+function taxByBrackets(net){
+  const brackets=[
+    [0,150000,0],
+    [150000,300000,0.05],
+    [300000,500000,0.10],
+    [500000,750000,0.15],
+    [750000,1000000,0.20],
+    [1000000,2000000,0.25],
+    [2000000,5000000,0.30],
+    [5000000,Infinity,0.35]
+  ];
+  let tax=0, rows=[];
+  for(const [from,to,rate] of brackets){
+    const taxable=Math.max(0,Math.min(net,to)-from);
+    const t=taxable*rate;
+    tax+=t;
+    rows.push({from,to,rate,taxable,t});
+  }
+  return {tax,rows};
+}
+function marginalRate(net){
+  if(net<=150000) return 0;
+  if(net<=300000) return .05;
+  if(net<=500000) return .10;
+  if(net<=750000) return .15;
+  if(net<=1000000) return .20;
+  if(net<=2000000) return .25;
+  if(net<=5000000) return .30;
+  return .35;
+}
+function calcThaiTax(){
+  const income=getVal('taxIncome');
+  const type=document.getElementById('taxIncomeType').value;
+  if(type==='salary'){
+    const exp=Math.min(income*0.5,100000);
+    if(document.activeElement.id!=='taxExpense') document.getElementById('taxExpense').value=exp.toFixed(0);
+  }
+  const expense=getVal('taxExpense');
+  const withheld=getVal('taxWithheld');
+  const dedIds=['dedPersonal','dedSpouse','dedChild','dedParents','dedSocial','dedLife','dedHealth','dedRMF','dedSSF','dedPVD','dedHomeLoan','dedDonation','dedDonationDouble','dedOther'];
+  let deductions=dedIds.reduce((a,id)=>a+getVal(id),0);
+  let afterExpense=Math.max(0,income-expense);
+  let netBeforeDonation=Math.max(0,afterExpense-(deductions-getVal('dedDonation')-getVal('dedDonationDouble')));
+  let donationCap=netBeforeDonation*0.10;
+  let donationUsed=Math.min(getVal('dedDonation') + getVal('dedDonationDouble')*2, donationCap);
+  let totalDed=(deductions-getVal('dedDonation')-getVal('dedDonationDouble'))+donationUsed;
+  let net=Math.max(0,income-expense-totalDed);
+  const result=taxByBrackets(net);
+  const taxPay=Math.max(0,result.tax-withheld);
+  const eff=income>0?result.tax/income:0;
+  const mr=marginalRate(net);
+  document.getElementById('taxNetIncome').textContent=money(net);
+  document.getElementById('taxTotalDed').textContent=money(totalDed);
+  document.getElementById('taxPayable').textContent=money(taxPay);
+  document.getElementById('taxEffectiveRate').textContent=(eff*100).toFixed(2)+'%';
+  document.getElementById('taxSummary').innerHTML=`รายได้ทั้งปี <b>${money(income)}</b> หักค่าใช้จ่าย <b>${money(expense)}</b> และลดหย่อนรวม <b>${money(totalDed)}</b> เหลือเงินได้สุทธิ <b>${money(net)}</b> ภาษีคำนวณได้ <b>${money(result.tax)}</b> หลังหักภาษี ณ ที่จ่าย เหลือภาษีต้องชำระ/ประมาณการ <b>${money(taxPay)}</b>. Marginal rate ปัจจุบันประมาณ <b>${(mr*100).toFixed(0)}%</b>`;
+  document.getElementById('taxBracketTable').innerHTML='<tr><th>ช่วงเงินได้สุทธิ</th><th>อัตรา</th><th>เงินได้ในช่วง</th><th>ภาษี</th></tr>'+result.rows.filter(r=>r.taxable>0).map(r=>`<tr><td>${r.to===Infinity?money(r.from+1)+' ขึ้นไป':money(r.from+1)+' - '+money(r.to)}</td><td>${(r.rate*100).toFixed(0)}%</td><td>${money(r.taxable)}</td><td>${money(r.t)}</td></tr>`).join('');
+  const scenarios=[10000,30000,50000,100000,200000].map(add=>{
+    const newNet=Math.max(0,net-add);
+    const newTax=taxByBrackets(newNet).tax;
+    return {add,save:Math.max(0,result.tax-newTax),newTax};
+  });
+  document.getElementById('taxSavingTable').innerHTML='<tr><th>เพิ่มลดหย่อน</th><th>ภาษีลดลงประมาณ</th><th>ภาษีใหม่</th><th>เหมาะเมื่อ</th></tr>'+scenarios.map(s=>`<tr><td>${money(s.add)}</td><td>${money(s.save)}</td><td>${money(s.newTax)}</td><td>ฐานภาษีปัจจุบัน ${(mr*100).toFixed(0)}%</td></tr>`).join('');
+}
+function optimizeTax(){
+  const income=getVal('taxIncome');
+  const currentRMF=getVal('dedRMF'), currentSSF=getVal('dedSSF'), currentPVD=getVal('dedPVD');
+  const tentativeCap=Math.min(income*0.30,500000);
+  const remaining=Math.max(0,tentativeCap-currentRMF-currentSSF-currentPVD);
+  document.getElementById('dedRMF').value=(currentRMF+Math.round(remaining*0.6/1000)*1000).toFixed(0);
+  document.getElementById('dedSSF').value=(currentSSF+Math.round(remaining*0.4/1000)*1000).toFixed(0);
+  calcThaiTax();
+}
+function resetTax(){
+  const defaults={taxIncome:1200000,taxExpense:100000,taxWithheld:0,dedPersonal:60000,dedSpouse:0,dedChild:0,dedParents:0,dedSocial:9000,dedLife:0,dedHealth:0,dedRMF:0,dedSSF:0,dedPVD:0,dedHomeLoan:0,dedDonation:0,dedDonationDouble:0,dedOther:0};
+  for(const [id,val] of Object.entries(defaults)){document.getElementById(id).value=val}
+  document.getElementById('taxIncomeType').value='salary';
+  calcThaiTax();
+}
+
+renderNews();showRegion('world',document.querySelector('#regions .tabs button'));renderIndustry();renderRisks();calculateInvestment();loadPresetPortfolio();calcThaiTax();
+</script>
+</body>
+</html>
